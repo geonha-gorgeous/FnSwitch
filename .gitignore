@@ -1,0 +1,9 @@
+.build/
+.swiftpm/
+dist/
+*.xcuserstate
+.DS_Store
+
+# Local settings and QA output
+shortcuts.json
+*.xcresult/
