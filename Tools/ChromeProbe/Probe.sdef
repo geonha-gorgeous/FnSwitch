@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE dictionary SYSTEM "file://localhost/System/Library/DTDs/sdef.dtd">
+<dictionary title="FnSwitch Test">
+  <suite name="Test Suite" code="core" description="Only for local event round trips.">
+    <class name="application" code="capp">
+      <cocoa class="ProbeApplication"/>
+      <element type="window"><cocoa key="probeWindows"/></element>
+    </class>
+    <class name="window" code="cwin">
+      <cocoa class="ProbeWindow"/>
+      <element type="tab"><cocoa key="tabs"/></element>
+      <property name="id" code="ID  " type="text" access="r"><cocoa key="uniqueID"/></property>
+      <property name="mode" code="mode" type="text"/>
+      <property name="given name" code="GNam" type="text"><cocoa key="givenName"/></property>
+      <property name="active tab index" code="acTI" type="integer"><cocoa key="activeTabIndex"/></property>
+      <property name="index" code="pidx" type="integer"><cocoa key="orderedIndex"/></property>
+      <property name="minimized" code="pmnd" type="boolean"><cocoa key="minimized"/></property>
+    </class>
+    <class name="tab" code="CrTb">
+      <cocoa class="ProbeTab"/>
+      <property name="id" code="ID  " type="text" access="r"><cocoa key="uniqueID"/></property>
+      <property name="title" code="pnam" type="text" access="r"/>
+      <property name="URL" code="URL " type="text"><cocoa key="address"/></property>
+    </class>
+  </suite>
+</dictionary>
