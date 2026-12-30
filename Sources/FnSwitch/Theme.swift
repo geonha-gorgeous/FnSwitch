@@ -77,7 +77,7 @@ struct TargetIcon: View {
             if let path = iconPath {
                 Image(nsImage: NSWorkspace.shared.icon(forFile: path)).resizable().interpolation(.high)
             } else {
-                Image(systemName: target.kind == .session ? "bubble.left.and.bubble.right" : "link")
+                Image(systemName: symbol)
                     .font(.system(size: size * 0.57, weight: .medium))
                     .foregroundStyle(Theme.muted)
             }
@@ -86,12 +86,20 @@ struct TargetIcon: View {
         .accessibilityHidden(true)
     }
 
+    private var symbol: String {
+        switch target.kind {
+        case .desktop: "macwindow"
+        case .session: "bubble.left.and.bubble.right"
+        default: "link"
+        }
+    }
+
     private var iconPath: String? {
         switch target.kind {
         case .session: Applications.appURL(AppIdentity.codex)?.path
         case .chromeTab: Applications.appURL(AppIdentity.chrome)?.path
         case .meridianTab: Applications.appURL(AppIdentity.meridian)?.path
-        case .link: nil
+        case .link, .desktop: nil
         default: target.value
         }
     }

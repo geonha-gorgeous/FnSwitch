@@ -17,6 +17,20 @@ enum PreviewData {
 }
 
 extension PreviewData {
+    static var desktops: [Choice] {
+        get throws {
+            try DesktopList(
+                displays: [
+                    [
+                        "Display Identifier": "sample",
+                        "Current Space": ["ManagedSpaceID": UInt64(101)],
+                        "Spaces": [101, 102, 103].map { ["ManagedSpaceID": UInt64($0), "type": 0] as [String: Any] },
+                    ]
+                ]
+            ).choices
+        }
+    }
+
     static var session: Destination {
         get throws {
             try .session(exampleID, title: L10n.language == "ko" ? "메뉴 막대 검색 추가" : "Add search to the menu bar")

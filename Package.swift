@@ -7,7 +7,8 @@ let package = Package(
     platforms: [.macOS(.v14)],
     products: [.executable(name: "FnSwitch", targets: ["FnSwitch"])],
     targets: [
-        .executableTarget(name: "FnSwitch", resources: [.process("Resources")]),
+        .target(name: "DesktopBridge"),
+        .executableTarget(name: "FnSwitch", dependencies: ["DesktopBridge"], resources: [.process("Resources")]),
         .testTarget(name: "FnSwitchTests", dependencies: ["FnSwitch"]),
     ]
 )

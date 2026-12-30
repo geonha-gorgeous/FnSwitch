@@ -17,7 +17,7 @@ struct PickerSearch: View {
     private var prompt: String {
         guard compact else { return category.prompt }
         if category.browser { return L10n.text("picker.search") }
-        return category == .sessions ? L10n.text("picker.shortSearch") : category.prompt
+        return category == .sessions || category == .desktops ? L10n.text("picker.shortSearch") : category.prompt
     }
 
     var body: some View {
@@ -48,7 +48,11 @@ struct PickerSearch: View {
                     Button(L10n.text("picker.browse"), action: browse)
                 } else {
                     let title =
-                        category.browser ? L10n.text("picker.refresh.tabs") : L10n.text("picker.refresh.sessions")
+                        switch category {
+                        case .desktops: L10n.text("picker.refresh.desktops")
+                        case .sessions: L10n.text("picker.refresh.sessions")
+                        default: L10n.text("picker.refresh.tabs")
+                        }
                     Button(action: refresh) {
                         Image(systemName: "arrow.clockwise")
                     }

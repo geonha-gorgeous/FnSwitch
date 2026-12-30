@@ -7,14 +7,20 @@
 
 "category.apps" = "앱";
 "category.chrome" = "Chrome 탭";
+"category.desktops" = "데스크탑";
 "category.files" = "파일·폴더";
 "category.link" = "링크";
 "category.sessions" = "Codex 세션";
 "category.tabs" = "Meridian 탭";
 
+"desktop.current" = "현재 데스크탑";
+"desktop.display" = "디스플레이 %@";
+"desktop.number" = "데스크탑 %@";
+
 "empty.app" = "표시할 앱이 없습니다.";
 "empty.chrome" = "Chrome 일반 창에서 탭을 열고 새로고침해 주세요.";
 "empty.codex" = "이 Mac에 표시할 세션이 없습니다.";
+"empty.desktop" = "표시할 데스크탑이 없습니다. Mission Control에서 데스크탑을 추가한 뒤 새로고침해 주세요.";
 "empty.meridian" = "Meridian에서 연결할 수 있는 웹 탭이 없습니다.";
 
 "error.ambiguousTab" = "같은 주소의 탭이 여러 개입니다. 단축키 설정에서 원하는 탭을 다시 선택해 주세요.";
@@ -32,6 +38,9 @@
 "error.chromeStopped" = "Google Chrome을 열면 일반 창의 탭을 선택할 수 있습니다.";
 "error.chromeTimeout" = "Chrome에서 응답이 없습니다. 잠시 후 다시 시도해 주세요.";
 "error.codexApp" = "Codex 세션을 여는 앱을 찾지 못했습니다. 앱 설치 상태를 확인해 주세요.";
+"error.desktopFailed" = "데스크탑을 전환하지 못했습니다. 다시 시도해 주세요.";
+"error.desktopMissing" = "해당 번호의 데스크탑이 없습니다. 단축키 설정에서 다른 데스크탑을 선택해 주세요.";
+"error.desktopUnavailable" = "이 Mac에서 데스크탑 전환을 사용할 수 없습니다.";
 "error.file" = "파일이나 폴더를 찾지 못했습니다. 위치를 다시 지정해 주세요.";
 "error.handler" = "이 링크를 열 수 있는 앱이 없습니다. 주소나 앱 설치 상태를 확인해 주세요.";
 "error.index" = "이 Mac에서 세션 목록을 읽지 못했습니다. 다시 시도하거나 세션 링크를 붙여넣어 주세요.";
@@ -45,6 +54,7 @@
 
 "kind.app" = "앱";
 "kind.chrome" = "Chrome 탭";
+"kind.desktop" = "macOS 데스크탑";
 "kind.file" = "파일";
 "kind.folder" = "폴더";
 "kind.link" = "링크";
@@ -68,6 +78,7 @@
 
 "picker.allTabs" = "전체 탭 보기";
 "picker.allWindows" = "전체 창 보기";
+"picker.assigned" = "연결 대상  %@";
 "picker.browse" = "찾아보기…";
 "picker.choose" = "대상 선택";
 "picker.chooseFile" = "파일 또는 폴더 선택…";
@@ -78,6 +89,7 @@
 "picker.name" = "표시 이름 (선택)";
 "picker.noResults" = "검색 결과가 없습니다.";
 "picker.placeholder" = "비워 두면 주소에서 이름을 가져옵니다.";
+"picker.refresh.desktops" = "데스크탑 새로고침";
 "picker.refresh.sessions" = "세션 새로고침";
 "picker.refresh.tabs" = "탭 새로고침";
 "picker.running" = "실행 중";
@@ -105,6 +117,7 @@
 "search.app" = "앱 이름 검색";
 "search.chrome" = "탭 제목, 사이트, 창 이름 검색";
 "search.codex" = "세션 제목, ID 또는 링크";
+"search.desktop" = "데스크탑 번호 검색";
 "search.meridian" = "탭 제목, 사이트, 스페이스 검색";
 
 "settings.conflict" = "다른 앱에서 사용 중입니다.";

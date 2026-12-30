@@ -25,6 +25,9 @@ enum Issue: String, LocalizedError, CaseIterable {
     case chromeRead
     case chromeTimeout
     case chromeMissingTab
+    case desktopUnavailable
+    case desktopMissing
+    case desktopFailed
     case slot
 
     var message: String { L10n.text("error.\(rawValue)") }
@@ -41,7 +44,7 @@ enum Slot: Int, CaseIterable, Codable, Identifiable, Sendable {
 
 struct Destination: Codable, Equatable, Sendable {
     enum Kind: String, Codable, Sendable {
-        case app, session, meridianTab, chromeTab, file, folder, link
+        case app, session, meridianTab, chromeTab, file, folder, link, desktop
         var title: String {
             switch self {
             case .app: L10n.text("kind.app")
@@ -51,6 +54,7 @@ struct Destination: Codable, Equatable, Sendable {
             case .file: L10n.text("kind.file")
             case .folder: L10n.text("kind.folder")
             case .link: L10n.text("kind.link")
+            case .desktop: L10n.text("kind.desktop")
             }
         }
     }
@@ -62,10 +66,15 @@ struct Destination: Codable, Equatable, Sendable {
     var alias: String?
     var tab: TabRestore?
 
-    var label: String { alias ?? title }
+    private var defaultLabel: String {
+        kind == .desktop ? L10n.format("desktop.number", value) : title
+    }
+
+    var label: String { alias ?? defaultLabel }
     var detail: String {
         switch kind {
         case .app: return kind.title
+        case .desktop: return alias == nil ? kind.title : defaultLabel
         case .session: return "\(kind.title) · \(value.suffix(8))"
         case .meridianTab, .chromeTab: return kind.title
         case .link: return URL(string: value)?.host ?? kind.title
@@ -77,8 +86,18 @@ struct Destination: Codable, Equatable, Sendable {
     func named(_ text: String) -> Self {
         var edited = self
         let clean = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        edited.alias = clean.isEmpty || clean == title ? nil : clean
+        edited.alias = clean.isEmpty || clean == defaultLabel ? nil : clean
         return edited
+    }
+
+    static func desktop(_ number: Int) -> Self {
+        let value = String(number)
+        return Self(kind: .desktop, title: L10n.format("desktop.number", value), value: value)
+    }
+
+    var desktopNumber: Int? {
+        guard kind == .desktop, let number = Int(value), number > 0, String(number) == value else { return nil }
+        return number
     }
 
     /// Only a bare UUID or a navigation URL is accepted. Never construct a wake or prompt URL.
@@ -142,6 +161,7 @@ struct Destination: Codable, Equatable, Sendable {
         switch kind {
         case .chromeTab: return tab != nil && tab?.space == nil && TabRestore.valid(value, tab)
         case .meridianTab: return TabRestore.valid(value, tab)
+        case .desktop: return desktopNumber != nil && bundleID == nil && tab == nil
         case .session: return Self.sessionID(value) == value
         case .link: return (try? Self.link(value))?.kind == .link
         case .app:

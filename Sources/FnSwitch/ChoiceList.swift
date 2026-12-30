@@ -25,8 +25,10 @@ struct ChoiceList: View {
                                     Text(item.target.title)
                                         .lineLimit(compact ? nil : 2).fixedSize(horizontal: false, vertical: true)
                                         .font(.system(size: 14 * zoom, weight: .medium))
-                                    Text(item.note).font(.system(size: 12 * zoom)).foregroundStyle(Theme.muted)
-                                        .fixedSize(horizontal: false, vertical: true)
+                                    if !item.note.isEmpty {
+                                        Text(item.note).font(.system(size: 12 * zoom)).foregroundStyle(Theme.muted)
+                                            .fixedSize(horizontal: false, vertical: true)
+                                    }
                                 }
                                 .multilineTextAlignment(.leading)
                                 Spacer(minLength: 0)
