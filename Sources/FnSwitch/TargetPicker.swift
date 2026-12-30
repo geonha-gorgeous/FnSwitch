@@ -54,18 +54,20 @@ struct TargetPicker: View {
                 Button(L10n.text("action.cancel")) { model.edit(nil) }.keyboardShortcut(.cancelAction)
             }
             if compact {
-                Picker(L10n.text("picker.type"), selection: $category) { categories }.pickerStyle(.menu).id(colorScheme)
+                Picker(L10n.text("picker.type"), selection: categorySelection) { categories }.pickerStyle(.menu).id(
+                    colorScheme)
             } else {
-                Picker(L10n.text("picker.type"), selection: $category) { categories }.labelsHidden().pickerStyle(
-                    .segmented
-                )
-                .controlSize(.large)
+                Picker(L10n.text("picker.type"), selection: categorySelection) { categories }.labelsHidden()
+                    .pickerStyle(
+                        .segmented
+                    )
+                    .controlSize(.large)
             }
             if let error = model.error {
                 WarningLine(text: error, stacked: compact && model.zoom > 1.25, dismiss: { model.error = nil })
             }
             switch category {
-            case .apps, .sessions, .tabs, .chrome: searchableList
+            case .apps, .sessions, .tabs, .chrome, .desktops: searchableList
             case .files: files
             case .link: linkEditor
             }
@@ -80,23 +82,23 @@ struct TargetPicker: View {
                     }.buttonStyle(PressStyle()).accessibilityLabel(L10n.text("action.clear.label"))
                     Spacer()
                     if !compact, let current {
-                        Text(L10n.format("picker.current", model.label(current))).lineLimit(1).foregroundStyle(
+                        let key =
+                            current.kind == .desktop || category == .desktops ? "picker.assigned" : "picker.current"
+                        Text(L10n.format(key, model.label(current))).lineLimit(1).foregroundStyle(
                             Theme.muted)
                     }
                 }.font(.system(size: 13 * model.zoom))
             }
         }
-        .padding(compact ? 16 : 24)
+        .padding(.vertical, compact ? 16 : 24)
+        .padding(.horizontal, compact ? 16 : 20)
         .task(id: "\(category.rawValue)-\(retry)") { await refresh() }
-        .onChange(of: category) { _, _ in
-            search = ""
-            scope = .all
-            chromeWindow = ""
-            selected = nil
-            model.error = nil
-            options = []
-            fallback = false
-            listError = nil
+        .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.activeSpaceDidChangeNotification)) {
+            _ in
+            if category == .desktops { retry += 1 }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            if category == .desktops { retry += 1 }
         }
         .onChange(of: search) { _, _ in selected = nil }
         .onChange(of: chromeWindow) { _, _ in
@@ -107,6 +109,24 @@ struct TargetPicker: View {
             selected = nil
             typing = true
         }
+    }
+
+    // Reset the previous list before SwiftUI starts the new load. A desktop snapshot is synchronous.
+    private var categorySelection: Binding<Category> {
+        Binding(
+            get: { category },
+            set: { next in
+                guard category != next else { return }
+                category = next
+                search = ""
+                scope = .all
+                chromeWindow = ""
+                selected = nil
+                model.error = nil
+                options = []
+                fallback = false
+                listError = nil
+            })
     }
 
     @ViewBuilder private var categories: some View {
@@ -222,6 +242,14 @@ struct TargetPicker: View {
             guard !Task.isCancelled else { return }
             options = apps.map {
                 Choice(target: $0.destination, note: $0.running ? L10n.text("picker.running") : $0.destination.detail)
+            }
+        } else if category == .desktops {
+            do {
+                options = try model.desktops()
+                if !options.contains(where: { $0.id == selected }) { selected = nil }
+            } catch {
+                options = []
+                listError = error as? Issue ?? .desktopUnavailable
             }
         } else if category.browser {
             let load = category == .chrome ? model.chrome : model.tabs

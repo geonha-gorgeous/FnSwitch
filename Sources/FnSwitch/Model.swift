@@ -21,7 +21,8 @@ final class Model: ObservableObject {
     let resolve: (Destination) throws -> Route
     let tabs: @Sendable () throws -> [Choice]
     let chrome: @Sendable () throws -> [Choice]
-    private var pendingTab: Task<Void, Never>?
+    let desktops: @MainActor () throws -> [Choice]
+    private var pendingLaunch: Task<Void, Never>?
     private let keys: ShortcutProvider
     private let perform: @MainActor (Route) async throws -> Void
     var changed: (() -> Void)?
@@ -32,6 +33,7 @@ final class Model: ObservableObject {
         resolve: @escaping (Destination) throws -> Route = { try Route($0) },
         tabs: @escaping @Sendable () throws -> [Choice] = { try MeridianBrowser().list().choices },
         chrome: @escaping @Sendable () throws -> [Choice] = { try ChromeBrowser.choices(ask: true) },
+        desktops: @escaping @MainActor () throws -> [Choice] = { try DesktopList.current().choices },
         perform: @escaping @MainActor (Route) async throws -> Void = { try await $0.open() }
     ) {
         self.file = file
@@ -40,6 +42,7 @@ final class Model: ObservableObject {
         self.resolve = resolve
         self.tabs = tabs
         self.chrome = chrome
+        self.desktops = desktops
         self.keys = keys
         self.perform = perform
         keys.onPress = { [weak self] slot in self?.launch(slot, viaKey: true) }
@@ -63,7 +66,10 @@ final class Model: ObservableObject {
         changed?()
     }
 
-    func stop() { keys.stop() }
+    func stop() {
+        pendingLaunch?.cancel()
+        keys.stop()
+    }
 
     private func save(_ value: Settings) -> Bool {
         guard !readFailed else {
@@ -130,7 +136,8 @@ final class Model: ObservableObject {
     }
 
     func label(_ target: Destination) -> String {
-        target.alias ?? (target.kind == .session ? sessionNames[target.value] : nil) ?? target.title
+        if target.kind == .session, target.alias == nil, let name = sessionNames[target.value] { return name }
+        return target.label
     }
 
     func conflict(_ slot: Slot) -> String? {
@@ -143,7 +150,7 @@ final class Model: ObservableObject {
     func launch(_ slot: Slot, viaKey: Bool = false) {
         guard let target = settings[slot], !viaKey || settings.enabled else { return }
         if !readFailed { error = nil }
-        pendingTab?.cancel()
+        pendingLaunch?.cancel()
         let job = Task { @MainActor [weak self] in
             guard let self, !Task.isCancelled else { return }
             do { try await self.perform(self.resolve(target)) } catch {
@@ -153,7 +160,7 @@ final class Model: ObservableObject {
                 NSSound.beep()
             }
         }
-        pendingTab = Category(target).browser ? job : nil
+        pendingLaunch = Category(target).browser || target.kind == .desktop ? job : nil
     }
 
     func syncLogin() {

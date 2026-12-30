@@ -61,6 +61,7 @@ enum Route: Equatable {
     case session(URL, URL)
     case meridianTab(String, TabRestore?)
     case chromeTab(String, TabRestore)
+    case desktop(Int)
     case open(URL)
 
     /// Resolve a target without causing a launch. This path also serves diagnostics.
@@ -79,6 +80,9 @@ enum Route: Equatable {
         case .chromeTab:
             guard let tab = target.tab else { throw Issue.storage }
             self = .chromeTab(target.value, tab)
+        case .desktop:
+            guard let number = target.desktopNumber else { throw Issue.storage }
+            self = .desktop(number)
         case .file, .folder:
             guard FileManager.default.fileExists(atPath: target.value) else { throw Issue.file }
             self = .open(URL(fileURLWithPath: target.value))
@@ -115,6 +119,8 @@ enum Route: Equatable {
             try await ChromeBrowser.open(id: id, restore: info)
         case .session(let url, let app):
             _ = try await workspace.open([url], withApplicationAt: app, configuration: options)
+        case .desktop(let number):
+            try await DesktopSwitcher.shared.open(number)
         case .open(let url):
             _ = try await workspace.open(url, configuration: options)
         }

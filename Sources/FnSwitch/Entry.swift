@@ -26,6 +26,12 @@ enum Entry {
                 }
                 dispatchMain()
             }
+            if arguments.contains("--check-desktops") {
+                let list = try DesktopList.current()
+                let active = list.items.filter(\.isCurrent).map { String($0.number) }.joined(separator: ",")
+                print("displays=\(list.displayCount) desktops=\(list.items.count) active=\(active)")
+                return
+            }
             if arguments.contains("--check-meridian") {
                 let list = try MeridianBrowser().list()
                 let choices = list.choices

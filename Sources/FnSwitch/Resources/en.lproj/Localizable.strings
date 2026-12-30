@@ -7,14 +7,20 @@
 
 "category.apps" = "Apps";
 "category.chrome" = "Chrome Tabs";
+"category.desktops" = "Desktops";
 "category.files" = "Files & Folders";
 "category.link" = "Link";
 "category.sessions" = "Codex";
 "category.tabs" = "Meridian Tabs";
 
+"desktop.current" = "Current desktop";
+"desktop.display" = "Display %@";
+"desktop.number" = "Desktop %@";
+
 "empty.app" = "No apps found.";
 "empty.chrome" = "Open a tab in a regular Chrome window, then refresh.";
 "empty.codex" = "No sessions on this Mac.";
+"empty.desktop" = "No desktops found. Add one in Mission Control, then refresh.";
 "empty.meridian" = "No web tabs available in Meridian.";
 
 "error.ambiguousTab" = "Several tabs share this address. Choose the tab again in Shortcut Settings.";
@@ -32,6 +38,9 @@
 "error.chromeStopped" = "Open Google Chrome to choose a tab from a regular window.";
 "error.chromeTimeout" = "Chrome didn’t respond. Try again in a moment.";
 "error.codexApp" = "Install the Codex desktop app to open this session.";
+"error.desktopFailed" = "Couldn’t switch desktops. Try again.";
+"error.desktopMissing" = "That desktop no longer exists. Choose another desktop in Shortcut Settings.";
+"error.desktopUnavailable" = "Desktop switching is unavailable on this Mac.";
 "error.file" = "The file or folder moved or is missing. Choose it again.";
 "error.handler" = "No app can open this link. Check the address or install the app.";
 "error.index" = "Couldn’t load sessions on this Mac. Try again or paste a session link.";
@@ -45,6 +54,7 @@
 
 "kind.app" = "App";
 "kind.chrome" = "Chrome tab";
+"kind.desktop" = "macOS desktop";
 "kind.file" = "File";
 "kind.folder" = "Folder";
 "kind.link" = "Link";
@@ -68,6 +78,7 @@
 
 "picker.allTabs" = "Show All Tabs";
 "picker.allWindows" = "Show All Windows";
+"picker.assigned" = "Assigned to %@";
 "picker.browse" = "Browse…";
 "picker.choose" = "Choose a destination";
 "picker.chooseFile" = "Choose a File or Folder…";
@@ -78,6 +89,7 @@
 "picker.name" = "Display name (optional)";
 "picker.noResults" = "No results found.";
 "picker.placeholder" = "Leave blank to use the site or app name.";
+"picker.refresh.desktops" = "Refresh desktops";
 "picker.refresh.sessions" = "Refresh sessions";
 "picker.refresh.tabs" = "Refresh tabs";
 "picker.running" = "Running";
@@ -105,6 +117,7 @@
 "search.app" = "Search apps";
 "search.chrome" = "Search by tab, site, or window name";
 "search.codex" = "Session title, ID, or link";
+"search.desktop" = "Search by desktop number";
 "search.meridian" = "Search by tab, site, or space";
 
 "settings.conflict" = "Another app uses this shortcut.";

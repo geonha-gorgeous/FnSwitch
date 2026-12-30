@@ -61,6 +61,12 @@ final class RenderTests: XCTestCase {
                 if state == "offline" { throw Issue.chromeStopped }
                 if state == "denied" { throw Issue.chromeDenied }
                 return PreviewData.chrome
+            },
+            desktops: {
+                if (try? String(contentsOf: stateFile, encoding: .utf8)) == "unsupported" {
+                    throw Issue.desktopUnavailable
+                }
+                return try PreviewData.desktops
             })
         demo.assign(try PreviewData.session, to: .one)
         demo.assign(PreviewData.meridian[1].target, to: .two)
@@ -109,7 +115,7 @@ final class RenderTests: XCTestCase {
             let data = try XCTUnwrap(rep.representation(using: .png, properties: [:]))
             try data.write(to: directory.appending(path: "\(name).png"))
             XCTAssertGreaterThan(data.count, 3000)
-            if ["overview", "dark", "meridian-dark", "chrome-light"].contains(name) {
+            if ["overview", "dark", "meridian-dark", "chrome-light", "desktops-light"].contains(name) {
                 try saveWindow(window, to: directory.appending(path: "\(name)-window.png"))
             }
         }
@@ -155,6 +161,21 @@ final class RenderTests: XCTestCase {
         try await capture("chrome-denied", width: 320, height: 404, dark: true)
         demo.zoom = 2
         try await capture("chrome-denied-large", width: 320, height: 750)
+        demo.zoom = 1
+        demo.assign(.desktop(2), to: .six)
+        try await capture("overview-desktop")
+        demo.edit(.six)
+        try await capture("desktops-light")
+        try await capture("desktops-dark", dark: true)
+        try await capture("desktops-compact", width: 320, height: 404)
+        demo.zoom = 2
+        try await capture("desktops-large", width: 320, height: 540, dark: true)
+        demo.edit(nil)
+        try await Task.sleep(for: .milliseconds(90))
+        try "unsupported".write(to: stateFile, atomically: true, encoding: .utf8)
+        demo.edit(.six)
+        try await capture("desktops-unavailable", width: 320, height: 500, dark: true)
+        XCTAssertEqual(try scratch.file.load()[.six], .desktop(2))
         XCTAssertEqual(try scratch.file.load()[.four]?.value, "24")
         XCTAssertEqual(front, NSWorkspace.shared.frontmostApplication?.processIdentifier)
     }

@@ -36,7 +36,8 @@ final class InteractionTests: XCTestCase {
             tabs: {
                 guard FileManager.default.fileExists(atPath: connected.path) else { throw Issue.browserOffline }
                 return DemoTabs.example.choices
-            }, chrome: { DemoChrome.sample.choices }, perform: { opened.append($0) })
+            }, chrome: { DemoChrome.sample.choices }, desktops: { try PreviewData.desktops },
+            perform: { opened.append($0) })
         let window = HiddenPanel(
             contentRect: NSRect(x: 0, y: 0, width: 620, height: 524),
             styleMask: [.titled, .nonactivatingPanel, .resizable], backing: .buffered, defer: false)
@@ -114,7 +115,7 @@ final class InteractionTests: XCTestCase {
         XCTAssertNil(try scratch.file.load()[.four])
         XCTAssertTrue(keys.active.isEmpty)
         try await press(165, 300)
-        try await press(151, 80, tracking: true)
+        try await press(120, 80, tracking: true)
         try capture("session-picker")
         try await press(121, 216)
         XCTAssertNil(model.editing)
@@ -126,7 +127,7 @@ final class InteractionTests: XCTestCase {
         XCTAssertEqual(opened, [.session(try XCTUnwrap(URL(string: "codex://threads/\(exampleID)")), codex)])
         try await press(165, 300)
         XCTAssertEqual(model.editing, .four)
-        try await press(232, 80, tracking: true)
+        try await press(216, 80, tracking: true)
         try capture("meridian-offline")
         XCTAssertEqual(try scratch.file.load()[.four], saved)
         try Data().write(to: connected)
@@ -141,7 +142,7 @@ final class InteractionTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(50))
         XCTAssertEqual(opened.last, try Route(selectedTab))
         try await press(165, 300)
-        try await press(337, 80, tracking: true)
+        try await press(317, 80, tracking: true)
         try capture("chrome-picker")
         try await press(130, 193)
         XCTAssertNil(model.editing)
@@ -152,9 +153,9 @@ final class InteractionTests: XCTestCase {
         try await Task.sleep(for: .milliseconds(60))
         XCTAssertEqual(opened.last, try Route(chosen))
         try await press(165, 300)
-        try await press(439, 80, tracking: true)
+        try await press(406, 80, tracking: true)
         try capture("files")
-        try await press(530, 80, tracking: true)
+        try await press(485, 80, tracking: true)
         try capture("links")
         let escape = try XCTUnwrap(
             NSEvent.keyEvent(
@@ -172,6 +173,27 @@ final class InteractionTests: XCTestCase {
         XCTAssertTrue(keys.active.isEmpty)
         try await press(576, 34)
         XCTAssertTrue(try scratch.file.load().enabled)
+        XCTAssertEqual(keys.active, [.four])
+
+        // Assign a numbered desktop without touching macOS. Reopen, replace, then clear it.
+        try await press(165, 358)
+        XCTAssertEqual(model.editing, .five)
+        try await press(557, 80, tracking: true)
+        try capture("desktop-picker")
+        try await press(120, 242)
+        XCTAssertNil(model.editing)
+        model.reload()
+        XCTAssertEqual(model.settings[.five], .desktop(2))
+        keys.press(.five)
+        try await waitForView()
+        XCTAssertEqual(opened.last, .desktop(2))
+        try await press(165, 358)
+        try await press(120, 189)
+        XCTAssertEqual(try scratch.file.load()[.five], .desktop(1))
+        try await press(165, 358)
+        try await press(59, 480)
+        XCTAssertNil(try scratch.file.load()[.five])
+        XCTAssertEqual(try scratch.file.load()[.four], chosen)
         XCTAssertEqual(keys.active, [.four])
         XCTAssertEqual(front, NSWorkspace.shared.frontmostApplication?.processIdentifier)
     }

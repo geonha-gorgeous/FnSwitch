@@ -7,6 +7,7 @@ enum Category: String, CaseIterable, Identifiable {
     case chrome
     case files
     case link
+    case desktops
 
     var title: String { L10n.text("category.\(rawValue)") }
     var id: Self { self }
@@ -18,6 +19,7 @@ enum Category: String, CaseIterable, Identifiable {
         case .chrome: L10n.text("search.chrome")
         case .tabs: L10n.text("search.meridian")
         case .sessions: L10n.text("search.codex")
+        case .desktops: L10n.text("search.desktop")
         default: L10n.text("search.app")
         }
     }
@@ -27,6 +29,7 @@ enum Category: String, CaseIterable, Identifiable {
         case .chrome: L10n.text("empty.chrome")
         case .tabs: L10n.text("empty.meridian")
         case .sessions: L10n.text("empty.codex")
+        case .desktops: L10n.text("empty.desktop")
         default: L10n.text("empty.app")
         }
     }
@@ -37,6 +40,7 @@ enum Category: String, CaseIterable, Identifiable {
         case .chromeTab: self = .chrome
         case .file, .folder: self = .files
         case .link: self = .link
+        case .desktop: self = .desktops
         default: self = .apps
         }
     }
@@ -75,6 +79,9 @@ struct Choice: Identifiable, Sendable {
         _ options: [Choice], search: String, category: Category, scope: TabScope = .all, windowID: String = ""
     ) -> [Choice] {
         let input = search.trimmingCharacters(in: .whitespacesAndNewlines)
+        if category == .desktops, let number = Int(input) {
+            return options.filter { $0.target.desktopNumber == number }
+        }
         if category == .sessions, let direct = try? Destination.session(input) {
             if let found = options.first(where: { $0.id == direct.value }) { return [found] }
             return [Choice(target: direct, note: direct.value)]
